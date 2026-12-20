@@ -205,6 +205,10 @@ public final class EmberService extends Service implements MugConnection.Listene
             listener.onServiceStopping();
         }
         listeners.clear();
+        // The launcher's mug chip goes away with the connection.
+        MugState stopped = state.copy();
+        stopped.link = MugState.Link.STOPPED;
+        SignalsProvider.publish(this, stopped);
         main.removeCallbacksAndMessages(null);
         if (receiverRegistered) {
             unregisterReceiver(systemReceiver);
@@ -1023,6 +1027,7 @@ public final class EmberService extends Service implements MugConnection.Listene
             listener.onServiceStopping();
         }
         listeners.clear();
+        SignalsProvider.publish(this, snapshot);
         if (foreground) {
             foreground = false;
             stopForeground(Service.STOP_FOREGROUND_REMOVE);
@@ -1061,6 +1066,7 @@ public final class EmberService extends Service implements MugConnection.Listene
         for (StateListener listener : new ArrayList<>(listeners)) {
             listener.onMugState(snapshot);
         }
+        SignalsProvider.publish(this, snapshot);
         refreshNotification();
     }
 
