@@ -31,6 +31,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
+    <!-- Lets the signals provider check that it's talking to your launcher. -->
+    <queries>
+        <package android:name="dev.bags156.launcher" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -52,5 +57,11 @@
             android:name=".EmberService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- The mug's temperature for your launcher's "Your apps" block. Answers only the launcher. -->
+        <provider
+            android:name=".SignalsProvider"
+            android:authorities="${applicationId}.signals"
+            android:exported="true" />
     </application>
 </manifest>
