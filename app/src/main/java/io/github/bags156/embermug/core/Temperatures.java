@@ -84,6 +84,14 @@ public final class Temperatures {
         return String.format(Locale.US, "%.1f%s", centi / 100.0, unit.symbol);
     }
 
+    /** Whole degrees in either unit, for tight spaces: "52°C", "122°F". */
+    public static String whole(int centi, TempUnit unit) {
+        if (unit == TempUnit.FAHRENHEIT) {
+            return roundedFahrenheit(centi) + unit.symbol;
+        }
+        return Math.round(centi / 100.0) + unit.symbol;
+    }
+
     private static int clampF(int f) {
         return Math.max(MIN_TARGET_F, Math.min(MAX_TARGET_F, f));
     }

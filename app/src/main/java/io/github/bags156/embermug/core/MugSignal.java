@@ -21,7 +21,7 @@ public final class MugSignal {
     public final String state;
     /** 0 to 1 towards the target, or null. */
     public final Double progress;
-    /** "Off" while heating, or null. */
+    /** A button label for the launcher; none at the moment (kept for the contract). */
     public final String action;
 
     private MugSignal(String value, String detail, String state, Double progress, String action) {
@@ -32,12 +32,16 @@ public final class MugSignal {
         this.action = action;
     }
 
-    /** Null when there's nothing to show: the mug isn't connected or hasn't reported yet. */
+    /**
+     * Null when there's nothing to show: the mug isn't connected or hasn't reported yet. The value
+     * is whole degrees ("52°C", "122°F"), short enough for the launcher's one-line strip, and
+     * there's no button: turning the heater off is a tap away in the app.
+     */
     public static MugSignal of(MugState s, TempUnit unit) {
         if (s == null || s.link != MugState.Link.READY || s.currentCenti == null) {
             return null;
         }
-        String value = Temperatures.format(s.currentCenti, unit);
+        String value = Temperatures.whole(s.currentCenti, unit);
         Integer target = s.targetCenti;
         boolean heating = target != null && target > 0;
         boolean empty = s.liquidState == LiquidState.EMPTY;
@@ -63,6 +67,6 @@ public final class MugSignal {
         double span = Math.max(1, target - ROOM_CENTI);
         double progress = Math.max(0, Math.min(1, (s.currentCenti - ROOM_CENTI) / span));
         if (Math.abs(gap) <= NEAR_CENTI) progress = 1.0;
-        return new MugSignal(value, detail, lowBattery ? "attention" : "ok", progress, ACTION_OFF);
+        return new MugSignal(value, detail, lowBattery ? "attention" : "ok", progress, null);
     }
 }

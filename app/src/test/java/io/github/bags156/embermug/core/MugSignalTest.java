@@ -18,12 +18,14 @@ public class MugSignalTest {
     }
 
     @Test
-    public void heatingShowsTheRingFillingAndOffersOff() {
+    public void heatingShowsTheRingFillingWithNoButton() {
         MugSignal s = MugSignal.of(mug(5000, 5750, LiquidState.HEATING), TempUnit.FAHRENHEIT);
         assertEquals("122°F", s.value);
         assertEquals("Heating to 136°F", s.detail);
         assertEquals("ok", s.state);
-        assertEquals("Off", s.action);
+        assertNull(s.action);
+        // whole degrees in Celsius too, for the launcher's one-line strip
+        assertEquals("52°C", MugSignal.of(mug(5170, 5750, LiquidState.HEATING), TempUnit.CELSIUS).value);
         assertEquals((5000 - 2000) / (double) (5750 - 2000), s.progress, 1e-9);
     }
 
